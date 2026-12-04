@@ -55,7 +55,12 @@ python3 - "$APP/keys.json" "$HERE/keys.json" <<'PY'
 import json, os, shutil, sys, time
 mine, theirs = sys.argv[1], sys.argv[2]
 add = json.load(open(theirs))
-keys = json.load(open(mine)) if os.path.exists(mine) else {}
+try:
+    keys = json.load(open(mine)) if os.path.exists(mine) else {}
+except ValueError:
+    sys.exit(f"{mine} is not valid JSON: the mod is in, but add its keys yourself (see keys.json)")
+if not isinstance(keys, dict) or not all(isinstance(v, dict) for v in keys.values()):
+    sys.exit(f"{mine} is not a keys file Herdr reads: the mod is in, but add its keys yourself (see keys.json)")
 added, taken = [], []
 for section, binds in add.items():
     have = keys.setdefault(section, {})
